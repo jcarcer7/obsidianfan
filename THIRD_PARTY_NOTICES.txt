@@ -1,0 +1,30 @@
+===============================================================================
+THIRD-PARTY OPEN-SOURCE NOTICES & ATTRIBUTION — ObsidianFan Pro
+===============================================================================
+
+ObsidianFan Pro is an independent open-source thermal protection and hardware
+fan control suite licensed under GNU GPL-3.0-or-later.
+
+This software uses or interfaces with the following open-source components:
+
+1. AppleT2Smc (PawnIO.Modules)
+   - Copyright (C) 2026 golirt1
+   - License: GNU Lesser General Public License v2.1 or later (LGPL-2.1-or-later)
+   - Source: https://github.com/namazso/PawnIO.Modules
+   - Note: Distributed as a separate dynamically loaded module (AppleT2Smc.bin).
+
+2. PawnIO (External Official Kernel Driver)
+   - Author: namazso
+   - Official Website: https://pawnio.eu/
+   - Source: https://github.com/namazso/PawnIO
+   - Note: ObsidianFan Pro does not redistribute the proprietary signed
+     PawnIO installer binary. When needed, users obtain it directly from
+     pawnio.eu or via Windows Package Manager (winget).
+
+3. LibreHardwareMonitorLib
+   - Copyright (C) LibreHardwareMonitor Contributors
+   - License: Mozilla Public License 2.0 (MPL-2.0)
+   - Source: https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
+   - Note: Provides real hardware temperature telemetry and PWM fan control
+     on standard Windows desktop PCs and laptops.
+===============================================================================

@@ -1,0 +1,102 @@
+﻿<Window x:Class="ObsidianFan.Views.FanControlDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Cambiar configuración para ventilador"
+        Width="480" Height="430"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{DynamicResource AppBgBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Segoe UI">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock x:Name="TxtFanTitle" Text="Ventilador: Left side" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock x:Name="TxtFanLimits" Text="Rango permitido: 1836 RPM – 5616 RPM" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                </StackPanel>
+                <Border Grid.Column="1" Background="{DynamicResource InfoBgBrush}" BorderBrush="{DynamicResource InfoBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="10,4" VerticalAlignment="Center">
+                    <TextBlock x:Name="TxtCurrentRpmBadge" Text="Actual: 2140 RPM" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBlueBrush}"/>
+                </Border>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14">
+            <StackPanel>
+                <RadioButton x:Name="RadioAuto" Content="Automática (controlado por el sistema Apple SMC)"
+                             FontSize="13" FontWeight="SemiBold"
+                             Checked="OnModeRadioChanged" Margin="0,0,0,12"/>
+
+                <RadioButton x:Name="RadioConstant" Content="Valor de RPM constante"
+                             FontSize="13" FontWeight="SemiBold"
+                             Checked="OnModeRadioChanged" Margin="0,0,0,6"/>
+
+                <Grid x:Name="PanelConstant" Margin="22,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="95"/>
+                    </Grid.ColumnDefinitions>
+                    <Slider x:Name="SliderConstantRpm" Minimum="1200" Maximum="6000" TickFrequency="100"
+                            IsSnapToTickEnabled="False" VerticalAlignment="Center"
+                            ValueChanged="SliderConstantRpm_ValueChanged"/>
+                    <Border Grid.Column="1" Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1" CornerRadius="4" Padding="6,3" Margin="10,0,0,0">
+                        <TextBlock x:Name="TxtConstantRpmValue" Text="3500 RPM" FontSize="12.5" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    </Border>
+                </Grid>
+
+                <RadioButton x:Name="RadioSensor" Content="Valor basado en sensor de temperatura"
+                             FontSize="13" FontWeight="SemiBold"
+                             Checked="OnModeRadioChanged" Margin="0,0,0,8"/>
+
+                <StackPanel x:Name="PanelSensor" Margin="22,0,0,0">
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="65"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Sensor:" VerticalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <ComboBox x:Name="ComboSensors" Grid.Column="1" Height="28" FontSize="12.5"
+                                  DisplayMemberPath="DisplayText" SelectedValuePath="Key"/>
+                    </Grid>
+
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="85"/>
+                            <ColumnDefinition Width="38"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Temperatura a la que empezará a subir:" VerticalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <Slider x:Name="SliderMinTemp" Grid.Column="1" Minimum="30" Maximum="90" Value="50" VerticalAlignment="Center" ValueChanged="SliderTemp_ValueChanged"/>
+                        <TextBlock x:Name="TxtMinTempVal" Grid.Column="2" Text="50°C" FontWeight="Bold" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="85"/>
+                            <ColumnDefinition Width="38"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Temperatura máxima (100% RPM):" VerticalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <Slider x:Name="SliderMaxTemp" Grid.Column="1" Minimum="40" Maximum="105" Value="75" VerticalAlignment="Center" ValueChanged="SliderTemp_ValueChanged"/>
+                        <TextBlock x:Name="TxtMaxTempVal" Grid.Column="2" Text="75°C" FontWeight="Bold" FontSize="12.5" Foreground="{DynamicResource HeatHotBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="Aceptar" Width="96" Style="{StaticResource PrimaryButtonStyle}" IsDefault="True" Click="BtnOk_Click" Margin="0,0,8,0"/>
+            <Button Content="Cancelar" Width="96" Style="{StaticResource ObsidianButtonStyle}" IsCancel="True" Click="BtnCancel_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,484 @@
+<Window x:Class="ObsidianFan.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ObsidianFan Pro — Dashboard Térmico Universal"
+        Width="1060" Height="680"
+        MinWidth="680" MinHeight="480"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource AppBgBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Segoe UI"
+        SizeChanged="Window_SizeChanged"
+        Closing="Window_Closing">
+    <Grid x:Name="RootLayoutGrid" Margin="12">
+        <Grid.LayoutTransform>
+            <ScaleTransform x:Name="RootUiScale" ScaleX="1" ScaleY="1"/>
+        </Grid.LayoutTransform>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ROW 0: RESPONSIVE BRAND & COMMAND HEADER BAR (Wraps cleanly on small screens / high Zoom) -->
+        <Border Grid.Row="0" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,8">
+            <DockPanel LastChildFill="True">
+                <!-- Right-pinned Language + Zoom + Theme + Status Pill -->
+                <WrapPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,2,0,2">
+                    <ComboBox x:Name="ComboLanguage" Width="116" Height="28" FontSize="11.5" VerticalContentAlignment="Center"
+                              SelectionChanged="ComboLanguage_SelectionChanged" Margin="0,0,6,0"
+                              ToolTip="Language / Idioma (9 languages)"/>
+                    <ComboBox x:Name="ComboZoom" Width="68" Height="28" FontSize="11.5" VerticalContentAlignment="Center"
+                              SelectionChanged="ComboZoom_SelectionChanged" Margin="0,0,6,0"
+                              ToolTip="Tamaño de texto y escala visual (Accesibilidad)"/>
+                    <ComboBox x:Name="ComboTheme" Width="122" Height="28" FontSize="11.5" VerticalContentAlignment="Center"
+                              SelectionChanged="ComboTheme_SelectionChanged" Margin="0,0,8,0"
+                              ToolTip="Cambiar tema visual al instante"/>
+                    <Border x:Name="BadgeHardwareStatus" Background="#064E3B" BorderBrush="#10B981" BorderThickness="1" CornerRadius="6" Padding="10,4" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="DotStatus" Width="8" Height="8" Fill="#34D399" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock x:Name="TxtHeaderModel" Text="Conectado" FontSize="11.5" FontWeight="SemiBold" Foreground="#ECFDF5"/>
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+
+                <!-- Left/Center Wrapping Brand + Profile Selector -->
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,16,2">
+                        <Border Width="32" Height="32" CornerRadius="8" Background="{DynamicResource AccentBlueBrush}" Margin="0,0,9,0">
+                            <TextBlock Text="❆" FontSize="19" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtBrandTitle" Text="ObsidianFan Pro" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock x:Name="TxtBrandSubtitle" Text="Control Térmico Universal" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,0,2">
+                        <TextBlock x:Name="LblProfile" Text="Perfil:" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,6,0"/>
+                        <ComboBox x:Name="ComboPresets" Width="235" Height="28" FontSize="12" VerticalContentAlignment="Center"
+                                  SelectionChanged="ComboPresets_SelectionChanged"/>
+                        <Button x:Name="BtnSavePreset" Content="Guardar" Margin="5,0,0,0" Padding="9,4"
+                                Style="{StaticResource ObsidianButtonStyle}" Click="BtnSavePreset_Click"/>
+                        <Button x:Name="BtnDeletePreset" Content="Eliminar" Margin="4,0,0,0" Padding="9,4"
+                                Style="{StaticResource ObsidianButtonStyle}" Click="BtnDeletePreset_Click" IsEnabled="False"/>
+                        <Button x:Name="BtnResetAuto" Content="Auto" Margin="4,0,0,0" Padding="9,4"
+                                Style="{StaticResource ObsidianButtonStyle}" Click="BtnResetAuto_Click"/>
+                    </StackPanel>
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ROW 1: SAFETY & DIAGNOSTIC ALERT BANNERS -->
+        <StackPanel Grid.Row="1">
+            <Border x:Name="BannerDisconnected" Visibility="Collapsed" Background="{DynamicResource DangerBoxBgBrush}" BorderBrush="{DynamicResource DangerBoxBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock Text="SIN CONEXIÓN AL HARDWARE — LOS VENTILADORES NO ESTÁN SIENDO CONTROLADOS" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource DangerBoxTextBrush}" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="TxtDisconnectReason" Text="" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="BtnInstallPawnIo" Content="Instalar PawnIO oficial (HVCI)" VerticalAlignment="Center" Margin="0,0,6,0"
+                                Style="{StaticResource PrimaryButtonStyle}" Click="BtnInstallPawnIo_Click"/>
+                        <Button x:Name="BtnRestartAdmin" Content="Reiniciar como Admin" VerticalAlignment="Center"
+                                Style="{StaticResource PrimaryButtonStyle}" Click="BtnRestartAdmin_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border x:Name="BannerMissingPawnIo" Visibility="Collapsed" Background="{DynamicResource WarnBoxBgBrush}" BorderBrush="{DynamicResource WarnBoxBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock Text="FALTA EL CONTROLADOR FIRMADO PAWNIO — LECTURA LIMITADA EN WINDOWS 11" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource WarnBoxTextBrush}" TextWrapping="Wrap"/>
+                        <TextBlock Text="Sin PawnIO (driver HVCI oficial), Windows 11 bloquea las temperaturas del CPU, placa base y ventiladores. Instálalo en 1 clic para desbloquear todos los sensores reales." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="BtnInstallPawnIoBanner" Content="Instalar PawnIO oficial (1 clic)" VerticalAlignment="Center" Margin="0,0,6,0"
+                                Style="{StaticResource PrimaryButtonStyle}" Click="BtnInstallPawnIo_Click"/>
+                        <Button Content="Reescanear" VerticalAlignment="Center"
+                                Style="{StaticResource ObsidianButtonStyle}" Click="BtnRescanHardware_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border x:Name="BannerConflict" Visibility="Collapsed" Background="{DynamicResource WarnBoxBgBrush}" BorderBrush="{DynamicResource WarnBoxBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock Text="OTRO CONTROLADOR DE VENTILADORES ACTIVO — MODO SOLO LECTURA" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource WarnBoxTextBrush}" TextWrapping="Wrap"/>
+                        <TextBlock Text="Para evitar conflictos de escritura en el hardware, cierra el controlador externo para tomar el control exclusivo." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Cerrar externo y tomar control" VerticalAlignment="Center"
+                            Style="{StaticResource ObsidianButtonStyle}" Click="BtnCloseCompeting_Click"/>
+                </Grid>
+            </Border>
+
+            <Border x:Name="BannerEmergency" Visibility="Collapsed" Background="#DC2626" BorderBrush="#991B1B" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,8">
+                <TextBlock x:Name="TxtEmergencyMessage" Text="PROTECCIÓN TÉRMICA DE EMERGENCIA ACTIVA" FontWeight="Bold" FontSize="12.5" Foreground="#FFFFFF" TextWrapping="Wrap"/>
+            </Border>
+        </StackPanel>
+
+        <!-- ROW 2: RESPONSIVE 4 KPI TELEMETRY CARDS (Auto-switches 4x1 <-> 2x2 based on screen width!) -->
+        <UniformGrid x:Name="GridKpiCards" Grid.Row="2" Columns="4" Margin="-4,0,-4,6">
+            <!-- KPI 1: CPU HOTSPOT -->
+            <Border Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="4,0,4,4">
+                <StackPanel>
+                    <TextBlock x:Name="LblKpiCpu" Text="CPU HOTSPOT" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    <TextBlock x:Name="TxtKpiCpuVal" Text="-- °C" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,2,0,0"/>
+                    <TextBlock x:Name="TxtKpiCpuSub" Text="Promedio: --" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,1,0,5" TextTrimming="CharacterEllipsis"/>
+                    <ProgressBar x:Name="BarKpiCpu" Minimum="25" Maximum="100" Value="45" Height="5" Foreground="#22C55E" Background="{DynamicResource ProgressBgBrush}" BorderThickness="0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- KPI 2: GPU ACTIVE -->
+            <Border Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="4,0,4,4">
+                <StackPanel>
+                    <TextBlock x:Name="LblKpiGpu" Text="GPU ACTIVA" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    <TextBlock x:Name="TxtKpiGpuVal" Text="-- °C" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,2,0,0"/>
+                    <TextBlock x:Name="TxtKpiGpuSub" Text="Sensor térmico GPU" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,1,0,5" TextTrimming="CharacterEllipsis"/>
+                    <ProgressBar x:Name="BarKpiGpu" Minimum="25" Maximum="100" Value="45" Height="5" Foreground="#38BDF8" Background="{DynamicResource ProgressBgBrush}" BorderThickness="0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- KPI 3: PEAK FAN SPEED -->
+            <Border Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="4,0,4,4">
+                <StackPanel>
+                    <TextBlock x:Name="LblKpiFan" Text="VENTILACIÓN ACTIVA" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    <TextBlock x:Name="TxtKpiFanVal" Text="-- RPM" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBlueBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="TxtKpiFanSub" Text="0 ventiladores" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,1,0,5" TextTrimming="CharacterEllipsis"/>
+                    <ProgressBar x:Name="BarKpiFan" Minimum="0" Maximum="100" Value="0" Height="5" Foreground="{DynamicResource AccentBlueBrush}" Background="{DynamicResource ProgressBgBrush}" BorderThickness="0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- KPI 4: THERMAL WATCHDOG -->
+            <Border x:Name="CardKpiWatchdog" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="4,0,4,4">
+                <StackPanel>
+                    <TextBlock x:Name="LblKpiWatchdog" Text="WATCHDOG TÉRMICO" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    <TextBlock x:Name="TxtKpiWatchdogVal" Text="PROTEGIDO" FontSize="19" FontWeight="Bold" Foreground="#22C55E" Margin="0,4,0,1"/>
+                    <TextBlock x:Name="TxtKpiWatchdogSub" Text="Failsafe: 88°C / 94°C" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,1,0,5" TextTrimming="CharacterEllipsis"/>
+                    <ProgressBar x:Name="BarKpiWatchdog" Minimum="0" Maximum="100" Value="100" Height="5" Foreground="#22C55E" Background="{DynamicResource ProgressBgBrush}" BorderThickness="0"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- ROW 3: MAIN WORKSPACE — MODERN FAN CARDS (LEFT) + FILTERABLE SENSOR INSPECTOR (RIGHT) -->
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.20*" MinWidth="290"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="1*" MinWidth="250"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT: FAN CONTROL DECK -->
+            <Border Grid.Column="0" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="{DynamicResource HeaderBgBrush}" CornerRadius="7,7,0,0" Padding="12,8" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,0,0,1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="LblFansHeader" Text="Control de Ventiladores" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock x:Name="TxtFanCountBadge" Grid.Column="1" Text="0 detectados" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+
+                    <Grid Grid.Row="1">
+                        <ScrollViewer x:Name="ScrollFans" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl x:Name="ItemsFans" Margin="9">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,9">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+
+                                                <Grid Grid.Row="0" Margin="0,0,0,7">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Margin="0,0,8,0">
+                                                        <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Text="{Binding ControlDescriptionText}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding ControlDescriptionText}" Margin="0,2,0,0"/>
+                                                    </StackPanel>
+                                                    <Border Grid.Column="1" Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="9,4" VerticalAlignment="Center">
+                                                        <StackPanel HorizontalAlignment="Right">
+                                                            <TextBlock Text="{Binding RpmSummaryText}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBlueBrush}" HorizontalAlignment="Right"/>
+                                                            <TextBlock Text="{Binding TargetRpmLabel}" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </Grid>
+
+                                                <ProgressBar Grid.Row="1" Minimum="0" Maximum="100" Value="{Binding LoadPercentage, Mode=OneWay}"
+                                                             Height="8" Margin="0,0,0,9" Foreground="{DynamicResource AccentBlueBrush}" Background="{DynamicResource ProgressBgBrush}" BorderThickness="0"/>
+
+                                                <WrapPanel Grid.Row="2" Orientation="Horizontal">
+                                                    <Button Content="Configurar curva..." Padding="11,4" FontSize="12" Margin="0,0,6,2"
+                                                            Style="{StaticResource PrimaryButtonStyle}"
+                                                            IsEnabled="{Binding IsControllable}"
+                                                            Tag="{Binding}" Click="BtnCustomizeFan_Click"/>
+                                                    <Button Content="Automático" Padding="10,4" FontSize="12" Margin="0,0,6,2"
+                                                            Style="{StaticResource ObsidianButtonStyle}"
+                                                            IsEnabled="{Binding IsControllable}"
+                                                            Tag="{Binding}" Click="BtnFanQuickAuto_Click"/>
+                                                    <Button Content="Full 100%" Padding="10,4" FontSize="12" Margin="0,0,0,2"
+                                                            Style="{StaticResource ObsidianButtonStyle}"
+                                                            IsEnabled="{Binding IsControllable}"
+                                                            Tag="{Binding}" Click="BtnFanQuickMax_Click"/>
+                                                </WrapPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <!-- Informative Empty State when 0 fans detected (missing PawnIO or OEM BIOS-locked PC) -->
+                        <Border x:Name="EmptyFansPanel" Visibility="Collapsed" Margin="18" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="460"
+                                Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="20,18">
+                            <StackPanel HorizontalAlignment="Center">
+                                <TextBlock x:Name="TxtEmptyFansTitle" Text="Controlador de hardware PawnIO requerido" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" TextAlignment="Center" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtEmptyFansDesc" Text="" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,14"/>
+                                <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <Button x:Name="BtnEmptyInstallPawnIo" Content="Instalar PawnIO oficial (1 clic)" Padding="14,6" Margin="0,0,6,6"
+                                            Style="{StaticResource PrimaryButtonStyle}" Click="BtnInstallPawnIo_Click"/>
+                                    <Button x:Name="BtnEmptyRunAudit" Content="✦ Ejecutar Auditoría Térmica" Padding="14,6" Margin="0,0,6,6" Visibility="Collapsed"
+                                            Style="{StaticResource PrimaryButtonStyle}" Click="BtnThermalAudit_Click"/>
+                                    <Button Content="Reescanear hardware" Padding="12,6" Margin="0,0,0,6"
+                                            Style="{StaticResource ObsidianButtonStyle}" Click="BtnRescanHardware_Click"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- ROW 2 (PRO): LIVE THERMAL TREND CHART | (COMMUNITY): COMPACT PRO UPGRADE CARD -->
+                    <Border x:Name="PanelLiveChart" Grid.Row="2" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="0,1,0,0" Padding="12,8">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="92"/>
+                            </Grid.RowDefinitions>
+                            <DockPanel Grid.Row="0" Margin="0,0,0,5">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse Width="7" Height="7" Fill="#34D399" Margin="0,0,4,0"/>
+                                    <TextBlock x:Name="TxtChartCpuLegend" Text="CPU --°C" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,10,0"/>
+                                    <Ellipse Width="7" Height="7" Fill="#38BDF8" Margin="0,0,4,0"/>
+                                    <TextBlock x:Name="TxtChartGpuLegend" Text="GPU --°C" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                </StackPanel>
+                                <TextBlock x:Name="LblChartTitle" Text="Tendencia Térmica en Vivo (90 s)" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            </DockPanel>
+                            <Border Grid.Row="1" Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+                                <Canvas x:Name="CanvasThermalChart" SizeChanged="CanvasThermalChart_SizeChanged"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <Border x:Name="PanelCommunityProBanner" Grid.Row="2" Visibility="Collapsed" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="0,1,0,0" Padding="12,8">
+                        <DockPanel LastChildFill="True">
+                            <Button x:Name="BtnActivateProBanner" DockPanel.Dock="Right" Content="Activar Pro..." Padding="10,4" FontSize="11.5" Margin="8,0,0,0"
+                                    Style="{StaticResource PrimaryButtonStyle}" Click="BtnOpenProUpgrade_Click"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtComBannerTitle" Text="Edición Open Source (Gratis)" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock x:Name="TxtComBannerDesc" Text="Ingresa tu clave Gumroad ($5 pago único) para desbloquear Temas OLED, Gráfico en Vivo y Auditoría." FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Grid.Row="3" Background="{DynamicResource SubHeaderBgBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="0,1,0,0" CornerRadius="0,0,7,7" Padding="12,8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="TxtQuickStatus" Text="Iniciando sensores..." FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            <Button x:Name="BtnFullBlastAll" Grid.Column="1" Content="Full Blast 100%" Padding="11,4" FontSize="11.5" Margin="8,0,0,0"
+                                    Style="{StaticResource ObsidianButtonStyle}" Click="BtnFullBlastAll_Click"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <GridSplitter Grid.Column="1" Width="10" HorizontalAlignment="Stretch" Background="Transparent" Cursor="SizeWE"/>
+
+            <!-- RIGHT: FILTERABLE REAL-TIME SENSOR INSPECTOR -->
+            <Border Grid.Column="2" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="{DynamicResource HeaderBgBrush}" CornerRadius="7,7,0,0" Padding="12,8" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,0,0,1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="LblSensorsHeader" Text="Sensores de Hardware" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock x:Name="TxtSensorUnitBadge" Grid.Column="1" Text="°C" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBlueBrush}" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="1" Background="{DynamicResource SubHeaderBgBrush}" Padding="10,6" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="0,0,0,1">
+                        <WrapPanel Orientation="Horizontal">
+                            <Button x:Name="BtnFilterAll" Content="Todos" Padding="9,3" FontSize="11.5" Margin="0,0,5,0" Style="{StaticResource PrimaryButtonStyle}" Click="BtnSensorFilter_Click" Tag="ALL"/>
+                            <Button x:Name="BtnFilterCpu" Content="CPU" Padding="9,3" FontSize="11.5" Margin="0,0,5,0" Style="{StaticResource ObsidianButtonStyle}" Click="BtnSensorFilter_Click" Tag="CPU"/>
+                            <Button x:Name="BtnFilterGpu" Content="GPU" Padding="9,3" FontSize="11.5" Margin="0,0,5,0" Style="{StaticResource ObsidianButtonStyle}" Click="BtnSensorFilter_Click" Tag="GPU"/>
+                            <Button x:Name="BtnFilterSys" Content="Sistema" Padding="9,3" FontSize="11.5" Style="{StaticResource ObsidianButtonStyle}" Click="BtnSensorFilter_Click" Tag="SYS"/>
+                        </WrapPanel>
+                    </Border>
+
+                    <ListBox x:Name="ListSensors" Grid.Row="2" BorderThickness="0" Background="Transparent"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             MouseDoubleClick="ListSensors_MouseDoubleClick">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="Padding" Value="11,5"/>
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}"/>
+                                <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ItemHoverBgBrush}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HeaderBgBrush}"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="68"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Ellipse Grid.Column="0" Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,8,0">
+                                        <Ellipse.Style>
+                                            <Style TargetType="Ellipse">
+                                                <Setter Property="Fill" Value="#22C55E"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSectionHeader}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding HeatLevel}" Value="1">
+                                                        <Setter Property="Fill" Value="#FBBF24"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding HeatLevel}" Value="2">
+                                                        <Setter Property="Fill" Value="#F87171"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Ellipse.Style>
+                                    </Ellipse>
+
+                                    <TextBlock Grid.Column="1" Text="{Binding DisplayName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                        <TextBlock.ToolTip>
+                                            <TextBlock>
+                                                <Run Text="Sensor: "/><Run Text="{Binding Key}"/>
+                                                <Run Text=" | Fuente: "/><Run Text="{Binding Source}"/>
+                                            </TextBlock>
+                                        </TextBlock.ToolTip>
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="FontSize" Value="12.5"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSectionHeader}" Value="True">
+                                                        <Setter Property="FontWeight" Value="Bold"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource AccentBlueBrush}"/>
+                                                        <Setter Property="Margin" Value="0,6,0,2"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+
+                                    <TextBlock Grid.Column="2" Text="{Binding FormattedValue}" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="12.5">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HeatLevel}" Value="1">
+                                                        <Setter Property="Foreground" Value="{DynamicResource HeatWarmBrush}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding HeatLevel}" Value="2">
+                                                        <Setter Property="Foreground" Value="{DynamicResource HeatHotBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ROW 4: RESPONSIVE BOTTOM ACTION FOOTER -->
+        <DockPanel Grid.Row="4" Margin="0,9,0,0" LastChildFill="True">
+            <WrapPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,2,0,0">
+                <Button x:Name="BtnDiagReport" Content="Diagnóstico..." Padding="11,5" Margin="0,0,6,0"
+                        Style="{StaticResource ObsidianButtonStyle}" Click="BtnExportReport_Click"/>
+                <Button x:Name="BtnAbout" Content="Acerca de..." Padding="11,5"
+                        Style="{StaticResource ObsidianButtonStyle}" Click="BtnAbout_Click"/>
+            </WrapPanel>
+
+            <WrapPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,8,0">
+                <Button x:Name="BtnTray" Content="Bandeja" Padding="12,5" Margin="0,0,6,0"
+                        Style="{StaticResource ObsidianButtonStyle}" Click="BtnMinimize_Click" ToolTip="Minimizar en la bandeja del sistema"/>
+                <Button x:Name="BtnPrefs" Content="Preferencias..." Padding="12,5" Margin="0,0,6,0"
+                        Style="{StaticResource ObsidianButtonStyle}" Click="BtnPreferences_Click"/>
+                <Button x:Name="BtnThermalAudit" Content="✦ Auditoría Térmica (Pasta y Polvo)..." Padding="13,5"
+                        Style="{StaticResource PrimaryButtonStyle}" Click="BtnThermalAudit_Click"
+                        ToolTip="Audita en 24 segundos el estado de la pasta térmica y si los ventiladores necesitan limpieza"/>
+            </WrapPanel>
+
+            <TextBlock x:Name="TxtFooterDriver" Text="" VerticalAlignment="Center" HorizontalAlignment="Center"
+                       FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="6,2"/>
+        </DockPanel>
+    </Grid>
+</Window>
