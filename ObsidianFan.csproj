@@ -10,7 +10,7 @@
     <ApplicationTitle>ObsidianFan Pro</ApplicationTitle>
     <Product>ObsidianFan Pro</Product>
     <Description>Universal Open-Source Thermal Protection and Fan Controller (Apple Intel T2/BootCamp + Windows PCs/Laptops)</Description>
-    <Version>3.0.0</Version>
+    <Version>3.3.0</Version>
     <Edition Condition="'$(Edition)' == ''">Pro</Edition>
     <DefineConstants Condition="'$(Edition)' == 'Pro'">$(DefineConstants);EDITION_PRO</DefineConstants>
     <DefineConstants Condition="'$(Edition)' == 'Community'">$(DefineConstants);EDITION_COMMUNITY</DefineConstants>

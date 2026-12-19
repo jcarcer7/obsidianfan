@@ -1,0 +1,179 @@
+<Window x:Class="ObsidianFan.Views.SystemHealthAuditDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Auditoría Integral de Hardware y Discos (SMART) — ObsidianFan Pro"
+        Width="780" Height="640"
+        MinWidth="580" MinHeight="460"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResizeWithGrip"
+        Background="{DynamicResource AppBgBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Segoe UI"
+        Closing="Window_Closing">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- HEADER -->
+        <Border Grid.Row="0" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border Width="40" Height="40" CornerRadius="8" Background="{DynamicResource AccentBlueBrush}" Margin="0,0,12,0">
+                    <TextBlock Text="◈" FontSize="22" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="Auditoría Integral de Hardware (Discos / Placa / Fuente / Batería)" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock x:Name="TxtSubtitle" Text="Lectura 100% real de SSD/NVMe SMART, placa madre, voltajes ATX, batería, RAM y estabilidad Windows" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                </StackPanel>
+                <Border x:Name="BadgeScore" Grid.Column="2" Visibility="Collapsed" Background="#064E3B" BorderBrush="#10B981" BorderThickness="1.5" CornerRadius="8" Padding="12,4" VerticalAlignment="Center">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="SALUD" FontSize="9.5" FontWeight="Bold" Foreground="#A7F3D0" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="TxtOverallScore" Text="100/100" FontSize="18" FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- BODY -->
+        <Grid Grid.Row="1">
+            <!-- STATE 1: RUNNING -->
+            <Border x:Name="PanelRunning" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="24">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="TxtPhaseTitle" Text="Iniciando diagnóstico real de hardware..." FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,14"/>
+                    <ProgressBar x:Name="BarProgress" Minimum="0" Maximum="100" Value="10" Height="14" Foreground="{DynamicResource AccentBlueBrush}" Background="{DynamicResource ProgressBgBrush}" BorderThickness="0" Margin="20,0,20,14"/>
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="20,0,20,0">
+                        <TextBlock x:Name="TxtLiveDetail" Text="Consultando WMI Storage, Batería y Visor de Eventos..." FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBlueBrush}" HorizontalAlignment="Center" TextWrapping="Wrap"/>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- STATE 2: RESULTS -->
+            <ScrollViewer x:Name="PanelResults" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <!-- Machine Banner -->
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="0,0,0,10">
+                        <TextBlock x:Name="TxtMachineSummary" Text="" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                    </Border>
+
+                    <!-- Row 1: Storage & Stability -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- STORAGE / DISKS CARD -->
+                        <Border x:Name="CardStorage" Grid.Column="0" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1.5" CornerRadius="8" Padding="14">
+                            <StackPanel>
+                                <TextBlock Text="DISCOS DUROS / SSD NVMe (SMART)" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="TxtStorageTitle" Text="---" FontSize="14.5" FontWeight="Bold" Foreground="#22C55E" Margin="0,4,0,6" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtStorageSummary" Text="" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtStorageDetails" Text="" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0" TextWrapping="Wrap" FontFamily="Consolas"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- STABILITY CARD -->
+                        <Border x:Name="CardStability" Grid.Column="2" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1.5" CornerRadius="8" Padding="14">
+                            <StackPanel>
+                                <TextBlock Text="ESTABILIDAD HARDWARE Y WINDOWS (30 DÍAS)" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="TxtStabilityTitle" Text="---" FontSize="14.5" FontWeight="Bold" Foreground="#22C55E" Margin="0,4,0,6" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtStabilitySummary" Text="" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtStabilityDetails" Text="" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Row 2: Battery & RAM/Power -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- BATTERY CARD -->
+                        <Border x:Name="CardBattery" Grid.Column="0" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1.5" CornerRadius="8" Padding="14">
+                            <StackPanel>
+                                <TextBlock Text="SALUD DE BATERÍA" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="TxtBatteryTitle" Text="---" FontSize="14.5" FontWeight="Bold" Foreground="#94A3B8" Margin="0,4,0,6" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtBatterySummary" Text="" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtBatteryDetails" Text="" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- RAM & POWER CARD -->
+                        <Border x:Name="CardRamPower" Grid.Column="2" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1.5" CornerRadius="8" Padding="14">
+                            <StackPanel>
+                                <TextBlock Text="MEMORIA RAM Y PLAN DE ENERGÍA" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="TxtRamTitle" Text="---" FontSize="14.5" FontWeight="Bold" Foreground="#22C55E" Margin="0,4,0,6" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtRamDetails" Text="" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtPowerDetails" Text="" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Row 3: Motherboard/BIOS & Power Supply (ATX) -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- MOTHERBOARD & BIOS CARD -->
+                        <Border x:Name="CardMotherboard" Grid.Column="0" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1.5" CornerRadius="8" Padding="14">
+                            <StackPanel>
+                                <TextBlock Text="PLACA MADRE, BIOS Y BUS PCIe" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="TxtBoardTitle" Text="---" FontSize="14.5" FontWeight="Bold" Foreground="#22C55E" Margin="0,4,0,6" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtBoardSummary" Text="" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtBoardDetails" Text="" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- POWER SUPPLY / ATX VOLTAGES CARD -->
+                        <Border x:Name="CardPsu" Grid.Column="2" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1.5" CornerRadius="8" Padding="14">
+                            <StackPanel>
+                                <TextBlock Text="FUENTE DE ENERGÍA Y VOLTAJES (ATX / DC)" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="TxtPsuTitle" Text="---" FontSize="14.5" FontWeight="Bold" Foreground="#94A3B8" Margin="0,4,0,6" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtPsuSummary" Text="" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="TxtPsuDetails" Text="" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0" TextWrapping="Wrap" FontFamily="Consolas"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- RECOMMENDATIONS -->
+                    <Border Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
+                        <StackPanel>
+                            <TextBlock Text="RECOMENDACIONES TÉCNICAS DEL DIAGNÓSTICO" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentBlueBrush}" Margin="0,0,0,8"/>
+                            <TextBlock x:Name="TxtRecommendations" Text="" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" LineHeight="20"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- FOOTER -->
+        <Grid Grid.Row="2" Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Button x:Name="BtnRescan" Grid.Column="0" Content="Volver a auditar" Visibility="Collapsed" Margin="0,0,8,0"
+                    Style="{StaticResource ObsidianButtonStyle}" Click="BtnRescan_Click"/>
+            <Button x:Name="BtnExport" Grid.Column="1" Content="Exportar informe técnico..." Visibility="Collapsed"
+                    Style="{StaticResource PrimaryButtonStyle}" Click="BtnExport_Click"/>
+            <Button Grid.Column="3" Content="Cerrar" Width="95" Style="{StaticResource ObsidianButtonStyle}" IsCancel="True" Click="BtnClose_Click"/>
+        </Grid>
+    </Grid>
+</Window>

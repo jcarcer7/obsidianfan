@@ -472,9 +472,12 @@
                         Style="{StaticResource ObsidianButtonStyle}" Click="BtnMinimize_Click" ToolTip="Minimizar en la bandeja del sistema"/>
                 <Button x:Name="BtnPrefs" Content="Preferencias..." Padding="12,5" Margin="0,0,6,0"
                         Style="{StaticResource ObsidianButtonStyle}" Click="BtnPreferences_Click"/>
-                <Button x:Name="BtnThermalAudit" Content="✦ Auditoría Térmica (Pasta y Polvo)..." Padding="13,5"
+                <Button x:Name="BtnThermalAudit" Content="✦ Auditoría Térmica (Pasta y Polvo)..." Padding="13,5" Margin="0,0,6,0"
                         Style="{StaticResource PrimaryButtonStyle}" Click="BtnThermalAudit_Click"
                         ToolTip="Audita en 24 segundos el estado de la pasta térmica y si los ventiladores necesitan limpieza"/>
+                <Button x:Name="BtnSystemAudit" Content="◈ Auditoría Disco y Equipo..." Padding="13,5"
+                        Style="{StaticResource ObsidianButtonStyle}" Click="BtnSystemAudit_Click"
+                        ToolTip="Audita en tiempo real salud SMART de discos SSD/NVMe, espacio libre, batería, RAM y estabilidad Windows (30 días)"/>
             </WrapPanel>
 
             <TextBlock x:Name="TxtFooterDriver" Text="" VerticalAlignment="Center" HorizontalAlignment="Center"

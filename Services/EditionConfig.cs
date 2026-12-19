@@ -14,15 +14,15 @@ public static class EditionConfig
     public static bool IsPro => true;
     public static string ProductName => "ObsidianFan Pro";
     public static string EditionBadge => "PRO";
-    public static string VersionLabel => "v3.1 Pro";
+    public static string VersionLabel => "v3.3 Pro";
 #else
     public static bool IsPro => LicenseService.IsActivatedPro;
     public static string ProductName => IsPro ? "ObsidianFan Pro" : "ObsidianFan Community";
     public static string EditionBadge => IsPro ? "PRO" : "OPEN SOURCE";
-    public static string VersionLabel => IsPro ? "v3.1 Pro (Licencia Activa)" : "v3.1 Open Source";
+    public static string VersionLabel => IsPro ? "v3.3 Pro (Licencia Activa)" : "v3.3 Open Source";
 #endif
 
-    public const string OfficialWebsiteUrl = "https://d26ed5ynb4ksn3.cloudfront.net";
+    public const string OfficialWebsiteUrl = "https://www.obsidiansuite.org";
     public const string ProUpgradeUrl = "https://jcarcer.gumroad.com/l/cfkfeo";
 
     public static void OpenProUpgradePage()

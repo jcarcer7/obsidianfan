@@ -249,6 +249,9 @@ public partial class MainWindow : Window
         BtnThermalAudit.Content = EditionConfig.IsPro
             ? LocalizationService.T("btn_audit_pro")
             : LocalizationService.T("btn_audit_locked");
+        BtnSystemAudit.Content = EditionConfig.IsPro
+            ? LocalizationService.T("btn_sys_audit_pro")
+            : LocalizationService.T("btn_sys_audit_locked");
         BtnDiagReport.Content = LocalizationService.T("btn_diag");
         BtnAbout.Content = LocalizationService.T("btn_about");
 
@@ -363,6 +366,30 @@ public partial class MainWindow : Window
         BtnSavePreset.IsEnabled = canControlAnyFan;
         if (!canControlAnyFan)
             BtnDeletePreset.IsEnabled = false;
+
+        // Show clear tooltip even on disabled controls so users always know WHY fan profiles are locked
+        System.Windows.Controls.ToolTipService.SetShowOnDisabled(ComboPresets, true);
+        System.Windows.Controls.ToolTipService.SetShowOnDisabled(BtnSavePreset, true);
+        System.Windows.Controls.ToolTipService.SetShowOnDisabled(BtnResetAuto, true);
+        System.Windows.Controls.ToolTipService.SetShowOnDisabled(BtnFullBlastAll, true);
+
+        string? lockReason = null;
+        if (!canControlAnyFan)
+        {
+            if (conflict)
+                lockReason = "Bloqueado: hay otro controlador de ventiladores activo en el sistema (modo solo lectura para evitar conflictos).";
+            else if (needsPawnIoOnPc)
+                lockReason = "Deshabilitado: instala el controlador firmado PawnIO para habilitar la lectura y control de hardware.";
+            else if (!connected)
+                lockReason = "Deshabilitado: sin conexión activa al controlador de hardware.";
+            else
+                lockReason = $"Deshabilitado: el BIOS / controlador EC de {_smcService.DisplayMachineName} bloquea el control manual de ventiladores (modo solo monitoreo honesto).";
+        }
+
+        ComboPresets.ToolTip = lockReason ?? "Selecciona un perfil de ventilación (Protección Core 0, Automática, Máxima potencia o personalizado)";
+        BtnSavePreset.ToolTip = lockReason ?? "Guardar la configuración actual de ventiladores como perfil personalizado";
+        BtnResetAuto.ToolTip = lockReason ?? "Devolver todos los ventiladores al control automático del sistema";
+        BtnFullBlastAll.ToolTip = lockReason ?? "Acelerar todos los ventiladores controlables al 100%";
 
         // Show informative EmptyFansPanel instead of a giant blank box when 0 fans exist
         if (Fans.Count == 0)
@@ -1147,6 +1174,18 @@ public partial class MainWindow : Window
         }
     }
 
+    private void BtnSystemAudit_Click(object sender, RoutedEventArgs e)
+    {
+        if (!EditionConfig.IsPro)
+        {
+            ShowProFeatureNotice("Auditoría Integral de Discos (SMART) y Hardware");
+            return;
+        }
+
+        var dlg = new SystemHealthAuditDialog { Owner = this };
+        dlg.ShowDialog();
+    }
+
     private void BtnOpenProUpgrade_Click(object sender, RoutedEventArgs e) => OpenLicenseDialog();
 
     private void OpenLicenseDialog()
@@ -1165,8 +1204,11 @@ public partial class MainWindow : Window
         PanelLiveChart.Visibility = EditionConfig.IsPro ? Visibility.Visible : Visibility.Collapsed;
         PanelCommunityProBanner.Visibility = EditionConfig.IsPro ? Visibility.Collapsed : Visibility.Visible;
         BtnThermalAudit.Content = EditionConfig.IsPro
-            ? "✦ Auditoría Térmica (Pasta y Polvo)..."
-            : "✦ Auditoría Térmica (Pro)...";
+            ? LocalizationService.T("btn_audit_pro")
+            : LocalizationService.T("btn_audit_locked");
+        BtnSystemAudit.Content = EditionConfig.IsPro
+            ? LocalizationService.T("btn_sys_audit_pro")
+            : LocalizationService.T("btn_sys_audit_locked");
 
         string targetTheme = EditionConfig.IsPro ? _prefs.ThemeName : "Claro";
         ThemeManager.ApplyTheme(targetTheme);

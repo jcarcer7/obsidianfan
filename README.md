@@ -1,6 +1,6 @@
 # ObsidianFan — Real Thermal Protection & Fan Control (Windows & macOS)
 
-**Official Website (9 Languages):** https://d26ed5ynb4ksn3.cloudfront.net  
+**Official Website (9 Languages):** https://www.obsidiansuite.org  
 **Demo Video:** https://www.youtube.com/watch?v=p8CZKHPy9R4
 
 ObsidianFan is an independent, clean-room thermal monitoring and fan control application built for **Apple Intel Macs (macOS 14+ & Windows Boot Camp)** and **Windows 10/11 PCs**.
