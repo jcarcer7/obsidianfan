@@ -11,11 +11,17 @@ public static class ThemeManager
 {
     public const string ThemeBlack = "Negro Profundo";
     public const string ThemeMidnight = "Medianoche Pro";
+    public const string ThemeEmerald = "Esmeralda Pro";
+    public const string ThemeCobalt = "Azul Cobalto Pro";
+    public const string ThemeBlackGold = "Obsidiana Oro";
     public const string ThemeLight = "Claro";
 
     public static readonly string[] AvailableThemes =
     {
         ThemeBlack,
+        ThemeBlackGold,
+        ThemeEmerald,
+        ThemeCobalt,
         ThemeMidnight,
         ThemeLight
     };
@@ -62,6 +68,9 @@ public static class ThemeManager
         string resolved = themeName switch
         {
             ThemeMidnight => ThemeMidnight,
+            ThemeEmerald => ThemeEmerald,
+            ThemeCobalt => ThemeCobalt,
+            ThemeBlackGold => ThemeBlackGold,
             ThemeLight => ThemeLight,
             _ => ThemeBlack
         };
@@ -71,6 +80,9 @@ public static class ThemeManager
         var palette = resolved switch
         {
             ThemeMidnight => GetMidnightPalette(),
+            ThemeEmerald => GetEmeraldPalette(),
+            ThemeCobalt => GetCobaltPalette(),
+            ThemeBlackGold => GetBlackGoldPalette(),
             ThemeLight => GetLightPalette(),
             _ => GetObsidianBlackPalette()
         };
@@ -214,5 +226,116 @@ public static class ThemeManager
         ["DangerBoxTextBrush"] = "#991B1B",
         ["HeatWarmBrush"] = "#D97706",
         ["HeatHotBrush"] = "#DC2626",
+    };
+
+    /// <summary>
+    /// Tema Esmeralda Pro — verde oscuro OLED con acentos esmeralda de alto contraste.
+    /// </summary>
+    private static Dictionary<string, string> GetEmeraldPalette() => new()
+    {
+        ["AppBgBrush"] = "#050D0A",
+        ["PanelBgBrush"] = "#0B1914",
+        ["CardBgBrush"] = "#10241D",
+        ["HeaderBgBrush"] = "#132B22",
+        ["SubHeaderBgBrush"] = "#0D1E18",
+        ["PanelBorderBrush"] = "#1F4738",
+        ["SubtleBorderBrush"] = "#163328",
+        ["TextPrimaryBrush"] = "#F0FDF9",
+        ["TextSecondaryBrush"] = "#9CC4B5",
+        ["AccentBlueBrush"] = "#059669",
+        ["AccentBlueHoverBrush"] = "#10B981",
+        ["AccentBluePressedBrush"] = "#047857",
+        ["ButtonBgBrush"] = "#122B22",
+        ["ButtonHoverBgBrush"] = "#1A3D30",
+        ["ButtonPressedBgBrush"] = "#0D2019",
+        ["ButtonBorderBrush"] = "#285947",
+        ["InputBgBrush"] = "#0B1B15",
+        ["InputBorderBrush"] = "#285947",
+        ["ItemHoverBgBrush"] = "#153328",
+        ["ProgressBgBrush"] = "#122B22",
+        ["InfoBgBrush"] = "#0A241B",
+        ["InfoBorderBrush"] = "#10B981",
+        ["WarnBoxBgBrush"] = "#261F0E",
+        ["WarnBoxBorderBrush"] = "#5C4716",
+        ["WarnBoxTextBrush"] = "#FCD34D",
+        ["DangerBoxBgBrush"] = "#2A1215",
+        ["DangerBoxBorderBrush"] = "#7F1D1D",
+        ["DangerBoxTextBrush"] = "#FCA5A5",
+        ["HeatWarmBrush"] = "#FBBF24",
+        ["HeatHotBrush"] = "#F87171",
+    };
+
+    /// <summary>
+    /// Tema Azul Cobalto Pro — azul profundo eléctrico de grado ingeniería.
+    /// </summary>
+    private static Dictionary<string, string> GetCobaltPalette() => new()
+    {
+        ["AppBgBrush"] = "#060C1A",
+        ["PanelBgBrush"] = "#0C172E",
+        ["CardBgBrush"] = "#112142",
+        ["HeaderBgBrush"] = "#152850",
+        ["SubHeaderBgBrush"] = "#0E1B36",
+        ["PanelBorderBrush"] = "#234078",
+        ["SubtleBorderBrush"] = "#192F59",
+        ["TextPrimaryBrush"] = "#F0F7FF",
+        ["TextSecondaryBrush"] = "#9EB7DF",
+        ["AccentBlueBrush"] = "#2563EB",
+        ["AccentBlueHoverBrush"] = "#3B82F6",
+        ["AccentBluePressedBrush"] = "#1D4ED8",
+        ["ButtonBgBrush"] = "#14264B",
+        ["ButtonHoverBgBrush"] = "#1D3669",
+        ["ButtonPressedBgBrush"] = "#0F1E3C",
+        ["ButtonBorderBrush"] = "#2E5299",
+        ["InputBgBrush"] = "#0B162C",
+        ["InputBorderBrush"] = "#2E5299",
+        ["ItemHoverBgBrush"] = "#172D59",
+        ["ProgressBgBrush"] = "#112142",
+        ["InfoBgBrush"] = "#0F234A",
+        ["InfoBorderBrush"] = "#3B82F6",
+        ["WarnBoxBgBrush"] = "#261F0E",
+        ["WarnBoxBorderBrush"] = "#5C4716",
+        ["WarnBoxTextBrush"] = "#FCD34D",
+        ["DangerBoxBgBrush"] = "#2A1215",
+        ["DangerBoxBorderBrush"] = "#7F1D1D",
+        ["DangerBoxTextBrush"] = "#FCA5A5",
+        ["HeatWarmBrush"] = "#FBBF24",
+        ["HeatHotBrush"] = "#F87171",
+    };
+
+    /// <summary>
+    /// Tema Obsidiana Oro — negro OLED puro con líneas y bordes dorados metálicos de lujo.
+    /// </summary>
+    private static Dictionary<string, string> GetBlackGoldPalette() => new()
+    {
+        ["AppBgBrush"] = "#050507",
+        ["PanelBgBrush"] = "#0C0B0F",
+        ["CardBgBrush"] = "#131117",
+        ["HeaderBgBrush"] = "#18151D",
+        ["SubHeaderBgBrush"] = "#0F0E13",
+        ["PanelBorderBrush"] = "#9E7B2C",
+        ["SubtleBorderBrush"] = "#5C4618",
+        ["TextPrimaryBrush"] = "#FAF6EC",
+        ["TextSecondaryBrush"] = "#CBBF9E",
+        ["AccentBlueBrush"] = "#B8860B",
+        ["AccentBlueHoverBrush"] = "#D4AF37",
+        ["AccentBluePressedBrush"] = "#966B08",
+        ["ButtonBgBrush"] = "#18151B",
+        ["ButtonHoverBgBrush"] = "#241F24",
+        ["ButtonPressedBgBrush"] = "#110F14",
+        ["ButtonBorderBrush"] = "#C59B38",
+        ["InputBgBrush"] = "#0B0A0E",
+        ["InputBorderBrush"] = "#9E7B2C",
+        ["ItemHoverBgBrush"] = "#1E1A20",
+        ["ProgressBgBrush"] = "#1C1814",
+        ["InfoBgBrush"] = "#1A150B",
+        ["InfoBorderBrush"] = "#C59B38",
+        ["WarnBoxBgBrush"] = "#261E0A",
+        ["WarnBoxBorderBrush"] = "#B8860B",
+        ["WarnBoxTextBrush"] = "#FDE047",
+        ["DangerBoxBgBrush"] = "#2A1215",
+        ["DangerBoxBorderBrush"] = "#8C2222",
+        ["DangerBoxTextBrush"] = "#FCA5A5",
+        ["HeatWarmBrush"] = "#F59E0B",
+        ["HeatHotBrush"] = "#F87171",
     };
 }

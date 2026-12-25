@@ -20,7 +20,7 @@ public partial class LicenseDialog : Window
     {
         TxtHwId.Text = $"ID de hardware ligado: {LicenseService.GetShortHardwareId()}";
 
-        if (EditionConfig.IsPro)
+        if (EditionConfig.IsPaidPro)
         {
             PanelActivate.Visibility = Visibility.Collapsed;
             PanelActiveInfo.Visibility = Visibility.Visible;
@@ -45,6 +45,21 @@ public partial class LicenseDialog : Window
         {
             PanelActivate.Visibility = Visibility.Visible;
             PanelActiveInfo.Visibility = Visibility.Collapsed;
+
+            var trial = LicenseService.GetTrialInfo();
+            PanelTrialInfo.Visibility = Visibility.Visible;
+            if (trial.State == TrialState.Active)
+            {
+                TxtTrialInfo.Text =
+                    $"✦ Prueba Pro gratuita activa: te quedan {trial.DaysRemaining} día(s) con TODO desbloqueado " +
+                    $"(vence el {trial.ExpiresAtUtc.ToLocalTime():yyyy-MM-dd}). Después sigues gratis con Community.";
+            }
+            else
+            {
+                TxtTrialInfo.Text =
+                    "Tu prueba Pro de 14 días terminó. Sigues protegido gratis con Community; " +
+                    "activa Pro por $5 (pago único) para recuperar Temas OLED, Gráfico en Vivo, Perfiles y Auditorías.";
+            }
         }
     }
 

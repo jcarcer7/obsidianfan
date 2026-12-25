@@ -14,12 +14,15 @@ public sealed class AmdGpuSensorService : IDisposable
     private delegate IntPtr ADL_MAIN_MALLOC_CALLBACK(int size);
 
     [DllImport("atiadlxx.dll", CallingConvention = CallingConvention.Cdecl)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern int ADL2_Main_Control_Create(ADL_MAIN_MALLOC_CALLBACK callback, int enumConnectedAdapters, out IntPtr context);
 
     [DllImport("atiadlxx.dll", CallingConvention = CallingConvention.Cdecl)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern int ADL2_Main_Control_Destroy(IntPtr context);
 
     [DllImport("atiadlxx.dll", CallingConvention = CallingConvention.Cdecl)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern int ADL2_Adapter_NumberOfAdapters_Get(IntPtr context, out int numAdapters);
 
     [StructLayout(LayoutKind.Sequential)]
@@ -38,6 +41,7 @@ public sealed class AmdGpuSensorService : IDisposable
     }
 
     [DllImport("atiadlxx.dll", CallingConvention = CallingConvention.Cdecl)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern int ADL2_New_QueryPMLogData_Get(IntPtr context, int adapterIndex, ref ADLPMLogDataOutput pmLogDataOutput);
 
     // ADL_PMLOG_SENSORS indices (AMD ADL SDK)

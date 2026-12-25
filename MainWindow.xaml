@@ -190,6 +190,7 @@
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
                     <Border Grid.Row="0" Background="{DynamicResource HeaderBgBrush}" CornerRadius="7,7,0,0" Padding="12,8" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,0,0,1">
@@ -297,9 +298,9 @@
                         </Grid>
                     </Border>
 
-                    <Border x:Name="PanelCommunityProBanner" Grid.Row="2" Visibility="Collapsed" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="0,1,0,0" Padding="12,8">
+                    <Border x:Name="PanelCommunityProBanner" Grid.Row="3" Visibility="Collapsed" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="0,1,0,0" Padding="12,8">
                         <DockPanel LastChildFill="True">
-                            <Button x:Name="BtnActivateProBanner" DockPanel.Dock="Right" Content="Activar Pro..." Padding="10,4" FontSize="11.5" Margin="8,0,0,0"
+                            <Button x:Name="BtnActivateProBanner" DockPanel.Dock="Right" Content="Activar Pro..." Padding="12,5" FontSize="11.5" Margin="8,0,0,0" VerticalAlignment="Center"
                                     Style="{StaticResource PrimaryButtonStyle}" Click="BtnOpenProUpgrade_Click"/>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock x:Name="TxtComBannerTitle" Text="Edición Open Source (Gratis)" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
@@ -308,7 +309,7 @@
                         </DockPanel>
                     </Border>
 
-                    <Border Grid.Row="3" Background="{DynamicResource SubHeaderBgBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="0,1,0,0" CornerRadius="0,0,7,7" Padding="12,8">
+                    <Border Grid.Row="4" Background="{DynamicResource SubHeaderBgBrush}" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="0,1,0,0" CornerRadius="0,0,7,7" Padding="12,8">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>

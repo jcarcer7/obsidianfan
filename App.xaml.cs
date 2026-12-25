@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
@@ -7,12 +8,43 @@ namespace ObsidianFan;
 
 public partial class App : System.Windows.Application
 {
+    public const string ExitRequestEventName = @"Local\ObsidianFanPro_ExitRequest";
+
     private Mutex? _singleInstanceMutex;
+    private bool _ownsMutex;
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        // Graceful shutdown signal for installer / uninstaller: tells the running instance
+        // to restore hardware fans to Automatic and exit cleanly without MessageBox or hard kill.
+        if (e.Args.Any(a => a.Equals("--shutdown", StringComparison.OrdinalIgnoreCase) ||
+                            a.Equals("/shutdown", StringComparison.OrdinalIgnoreCase)))
+        {
+            try
+            {
+                using var evt = EventWaitHandle.OpenExisting(ExitRequestEventName);
+                evt.Set();
+            }
+            catch
+            {
+                // No running instance listening
+            }
+            Shutdown(0);
+            return;
+        }
+
         bool createdNew;
-        _singleInstanceMutex = new Mutex(true, @"Global\ObsidianFanPro_SingleInstance", out createdNew);
+        try
+        {
+            _singleInstanceMutex = new Mutex(true, @"Global\ObsidianFanPro_SingleInstance", out createdNew);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // Another elevated instance owns the Global mutex -> treat as already running
+            createdNew = false;
+        }
+
+        _ownsMutex = createdNew;
         if (!createdNew)
         {
             System.Windows.MessageBox.Show(
@@ -48,7 +80,11 @@ public partial class App : System.Windows.Application
 
     protected override void OnExit(ExitEventArgs e)
     {
-        _singleInstanceMutex?.ReleaseMutex();
+        if (_ownsMutex)
+        {
+            try { _singleInstanceMutex?.ReleaseMutex(); } catch { }
+            _ownsMutex = false;
+        }
         _singleInstanceMutex?.Dispose();
         base.OnExit(e);
     }

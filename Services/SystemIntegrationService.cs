@@ -204,7 +204,7 @@ public static class SystemIntegrationService
   </Triggers>
   <Principals>
     <Principal id=""Author"">
-      <LogonType>InteractiveToken</LogonType>
+      <GroupId>S-1-5-32-544</GroupId>
       <RunLevel>HighestAvailable</RunLevel>
     </Principal>
   </Principals>
@@ -440,7 +440,32 @@ public static class SystemIntegrationService
             trustData.dwStateAction = 2; // WTD_STATEACTION_CLOSE
             WinVerifyTrust(IntPtr.Zero, actionVerifyV2, ref trustData);
 
-            return hr == 0;
+            if (hr != 0)
+                return false;
+
+            // Verify expected publisher RDN (O=namazso / CN=namazso.eu / E=admin@namazso.eu)
+            try
+            {
+#pragma warning disable SYSLIB0057
+                using var cert = System.Security.Cryptography.X509Certificates.X509Certificate.CreateFromSignedFile(filePath);
+#pragma warning restore SYSLIB0057
+                string subject = cert.Subject ?? string.Empty;
+                var parts = subject.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+                foreach (var part in parts)
+                {
+                    if (part.Equals("O=namazso", StringComparison.OrdinalIgnoreCase) ||
+                        part.Equals("CN=namazso.eu", StringComparison.OrdinalIgnoreCase) ||
+                        part.Equals("E=admin@namazso.eu", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+            catch
+            {
+                return false;
+            }
         }
         catch
         {

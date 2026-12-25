@@ -1071,9 +1071,13 @@ public sealed class SystemHealthAuditService
             }
         };
         p.Start();
-        string output = p.StandardOutput.ReadToEnd();
-        p.WaitForExit(3000);
-        return output;
+        var readTask = p.StandardOutput.ReadToEndAsync();
+        if (!p.WaitForExit(3000))
+        {
+            try { p.Kill(entireProcessTree: true); } catch { }
+            return string.Empty;
+        }
+        return readTask.Wait(1000) ? readTask.Result : string.Empty;
     }
 
     private static void ParsePowerCfgAcDc(string output, out int? acPct, out int? dcPct)

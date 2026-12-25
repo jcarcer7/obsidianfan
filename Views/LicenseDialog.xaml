@@ -24,8 +24,12 @@
             <!-- PANEL WHEN NOT YET ACTIVATED -->
             <Border x:Name="PanelActivate" Background="{DynamicResource PanelBgBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,12">
                 <StackPanel>
+                    <Border x:Name="PanelTrialInfo" Visibility="Collapsed" Background="{DynamicResource InfoBgBrush}" BorderBrush="{DynamicResource InfoBorderBrush}"
+                            BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,12">
+                        <TextBlock x:Name="TxtTrialInfo" Text="" FontSize="11.5" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    </Border>
                     <TextBlock Text="Desbloquea en este equipo:" FontWeight="Bold" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6"/>
-                    <TextBlock Text="• Temas Oscuros OLED (Negro Profundo y Medianoche Pro)&#x0a;• Gráfico térmico en tiempo real (90 s) de CPU y GPU&#x0a;• Auditoría de Salud Térmica (Pasta y Polvo, 24 s) + Informe exportable&#x0a;• Perfiles personalizados ilimitados"
+                    <TextBlock Text="• 5 Temas Oscuros OLED (Negro Profundo, Obsidiana Oro, Esmeralda, Azul Cobalto y Medianoche)&#x0a;• Gráfico térmico en tiempo real (90 s) de CPU y GPU&#x0a;• Auditoría Térmica (Pasta/Polvo, 24 s) y Auditoría Integral (Discos SMART, Placa y Fuente) + Exportar&#x0a;• Perfiles personalizados ilimitados"
                                FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
                     <TextBlock Text="Clave de Licencia (Gumroad):" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4"/>

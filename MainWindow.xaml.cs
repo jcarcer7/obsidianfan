@@ -33,6 +33,9 @@ public partial class MainWindow : Window
     private Forms.NotifyIcon? _notifyIcon;
     private System.Drawing.Icon? _currentTrayIcon;
     private bool _isExplicitExit;
+    private bool _cleanedUp;
+    private System.Threading.EventWaitHandle? _exitSignal;
+    private System.Threading.RegisteredWaitHandle? _exitWaitHandle;
     private bool _suppressPresetComboEvent;
     private bool _suppressThemeComboEvent;
     private bool _suppressZoomComboEvent;
@@ -46,6 +49,9 @@ public partial class MainWindow : Window
 
     public ObservableCollection<FanItem> Fans { get; } = new();
     public ObservableCollection<SensorItem> Sensors { get; } = new();
+
+    private bool _lastKnownIsPro;
+    private int _lastTrialDays = -1;
 
     public MainWindow()
     {
@@ -70,7 +76,9 @@ public partial class MainWindow : Window
         TxtBrandTitle.Text = EditionConfig.ProductName;
         TxtBrandSubtitle.Text = _smcService.DisplayMachineName;
         PanelLiveChart.Visibility = EditionConfig.IsPro ? Visibility.Visible : Visibility.Collapsed;
-        PanelCommunityProBanner.Visibility = EditionConfig.IsPro ? Visibility.Collapsed : Visibility.Visible;
+        PanelCommunityProBanner.Visibility = EditionConfig.IsPaidPro ? Visibility.Collapsed : Visibility.Visible;
+        _lastKnownIsPro = EditionConfig.IsPro;
+        _lastTrialDays = EditionConfig.TrialDaysRemaining;
         if (!EditionConfig.IsPro)
         {
             BtnThermalAudit.Content = "✦ Auditoría Térmica (Pro)...";
@@ -95,6 +103,20 @@ public partial class MainWindow : Window
         SystemEvents.PowerModeChanged += SystemEvents_PowerModeChanged;
         SystemEvents.SessionEnding += SystemEvents_SessionEnding;
 
+        // Register named Local\ event so installer/uninstaller can request a clean shutdown
+        // that restores hardware fans to Auto instead of triggering MinimizeToTrayOnClose.
+        try
+        {
+            _exitSignal = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.ManualReset, App.ExitRequestEventName);
+            _exitWaitHandle = System.Threading.ThreadPool.RegisterWaitForSingleObject(
+                _exitSignal,
+                (_, _) => Dispatcher.BeginInvoke(() => ExitApplication(restoreHardware: true)),
+                null,
+                -1,
+                executeOnlyOnce: true);
+        }
+        catch { }
+
         _pollTimer = new DispatcherTimer
         {
             Interval = TimeSpan.FromMilliseconds(Math.Clamp(_prefs.PollIntervalMs, 1000, 5000))
@@ -110,6 +132,9 @@ public partial class MainWindow : Window
             WindowState = WindowState.Minimized;
             Loaded += (_, _) => Hide();
         }
+
+        // One-time friendly prompt when the 14-day Pro trial has ended (never blocks the app).
+        Loaded += (_, _) => Dispatcher.BeginInvoke(new Action(ShowTrialEndedPromptIfNeeded), DispatcherPriority.ApplicationIdle);
     }
 
     public void SafeEmergencyHardwareRestore()
@@ -255,10 +280,72 @@ public partial class MainWindow : Window
         BtnDiagReport.Content = LocalizationService.T("btn_diag");
         BtnAbout.Content = LocalizationService.T("btn_about");
 
-        BtnActivateProBanner.Content = LocalizationService.T("btn_activate_pro");
-        TxtComBannerTitle.Text = LocalizationService.T("banner_com_title");
-        TxtComBannerDesc.Text = LocalizationService.T("banner_com_desc");
+        ApplyTrialBanner();
         BtnEmptyRunAudit.Content = LocalizationService.T("btn_run_audit");
+    }
+
+    /// <summary>Bottom-left banner: trial countdown while the 14-day Pro trial is active, otherwise the Community upsell.</summary>
+    private void ApplyTrialBanner()
+    {
+        PanelCommunityProBanner.Visibility = EditionConfig.IsPaidPro ? Visibility.Collapsed : Visibility.Visible;
+        if (EditionConfig.IsPaidPro) return;
+
+        if (EditionConfig.IsTrial)
+        {
+            BtnActivateProBanner.Content = LocalizationService.T("btn_activate_buy");
+            TxtComBannerTitle.Text = string.Format(LocalizationService.T("banner_trial_title"), EditionConfig.TrialDaysRemaining);
+            TxtComBannerTitle.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "AccentBlueBrush");
+            TxtComBannerDesc.Text = LocalizationService.T("banner_trial_desc");
+        }
+        else
+        {
+            BtnActivateProBanner.Content = LocalizationService.T("btn_activate_pro");
+            TxtComBannerTitle.Text = LocalizationService.T("banner_com_title");
+            TxtComBannerTitle.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "TextPrimaryBrush");
+            TxtComBannerDesc.Text = LocalizationService.T("banner_com_desc");
+        }
+    }
+
+    private void ShowTrialEndedPromptIfNeeded()
+    {
+        if (EditionConfig.IsPaidPro || !IsVisible || WindowState == WindowState.Minimized) return;
+        if (!LicenseService.ShouldShowTrialEndedPrompt) return;
+
+        LicenseService.MarkTrialEndedPromptShown();
+        var dlg = new TrialEndedDialog { Owner = this };
+        dlg.ShowDialog();
+
+        switch (dlg.Choice)
+        {
+            case TrialEndedChoice.Buy:
+                EditionConfig.OpenProUpgradePage();
+                OpenLicenseDialog();
+                break;
+            case TrialEndedChoice.EnterKey:
+                OpenLicenseDialog();
+                break;
+        }
+    }
+
+    /// <summary>Detects (every telemetry tick) when the trial ends mid-session or the day counter changes.</summary>
+    private void CheckEditionTransition()
+    {
+        bool nowPro = EditionConfig.IsPro;
+        if (nowPro != _lastKnownIsPro)
+        {
+            _lastKnownIsPro = nowPro;
+            _lastTrialDays = EditionConfig.TrialDaysRemaining;
+            ApplyEditionStateToUi();
+            ShowTrialEndedPromptIfNeeded();
+            return;
+        }
+
+        int days = EditionConfig.TrialDaysRemaining;
+        if (days != _lastTrialDays)
+        {
+            _lastTrialDays = days;
+            ApplyTrialBanner();
+        }
     }
 
     private void InitializeThemeSelector()
@@ -271,8 +358,10 @@ public partial class MainWindow : Window
         }
         else
         {
-            ComboTheme.ItemsSource = new[] { "Claro", "Negro Profundo (Pro)", "Medianoche Pro (Pro)" };
-            ComboTheme.SelectedItem = "Claro";
+            ComboTheme.ItemsSource = ThemeManager.AvailableThemes
+                .Select(t => t == ThemeManager.ThemeLight ? t : $"{t} (Pro)")
+                .ToArray();
+            ComboTheme.SelectedItem = ThemeManager.ThemeLight;
         }
         _suppressThemeComboEvent = false;
     }
@@ -334,7 +423,7 @@ public partial class MainWindow : Window
             _suppressThemeComboEvent = true;
             ComboTheme.SelectedItem = "Claro";
             _suppressThemeComboEvent = false;
-            ShowProFeatureNotice("Temas Oscuros OLED (Negro Profundo y Medianoche Pro)");
+            ShowProFeatureNotice("5 Temas Oscuros OLED (Negro Profundo, Obsidiana Oro, Esmeralda, Azul Cobalto y Medianoche)");
             return;
         }
 
@@ -597,12 +686,24 @@ public partial class MainWindow : Window
         }
     }
 
+    private static readonly SolidColorBrush BrushHeatHot = CreateFrozenBrush(248, 113, 113);
+    private static readonly SolidColorBrush BrushHeatWarm = CreateFrozenBrush(251, 146, 60);
+    private static readonly SolidColorBrush BrushHeatMid = CreateFrozenBrush(250, 204, 21);
+    private static readonly SolidColorBrush BrushHeatCool = CreateFrozenBrush(52, 211, 153);
+
+    private static SolidColorBrush CreateFrozenBrush(byte r, byte g, byte b)
+    {
+        var brush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(r, g, b));
+        brush.Freeze();
+        return brush;
+    }
+
     private static SolidColorBrush GetHeatBrush(double tempC)
     {
-        if (tempC >= 80.0) return new SolidColorBrush(System.Windows.Media.Color.FromRgb(248, 113, 113));
-        if (tempC >= 67.0) return new SolidColorBrush(System.Windows.Media.Color.FromRgb(251, 146, 60));
-        if (tempC >= 55.0) return new SolidColorBrush(System.Windows.Media.Color.FromRgb(250, 204, 21));
-        return new SolidColorBrush(System.Windows.Media.Color.FromRgb(52, 211, 153));
+        if (tempC >= 80.0) return BrushHeatHot;
+        if (tempC >= 67.0) return BrushHeatWarm;
+        if (tempC >= 55.0) return BrushHeatMid;
+        return BrushHeatCool;
     }
 
     private List<string> GetAllPresetNames()
@@ -695,7 +796,9 @@ public partial class MainWindow : Window
         itemExit.Click += (_, _) => ExitApplication();
         menu.Items.Add(itemExit);
 
+        var oldMenu = _notifyIcon.ContextMenuStrip;
         _notifyIcon.ContextMenuStrip = menu;
+        oldMenu?.Dispose();
     }
 
     private void UpdateTrayIconVisual()
@@ -748,7 +851,11 @@ public partial class MainWindow : Window
         _notifyIcon.Text = tooltip;
     }
 
-    private void PollTimer_Tick(object? sender, EventArgs e) => RunTelemetryCycle();
+    private void PollTimer_Tick(object? sender, EventArgs e)
+    {
+        RunTelemetryCycle();
+        CheckEditionTransition();
+    }
 
     private void RunTelemetryCycle()
     {
@@ -1202,7 +1309,7 @@ public partial class MainWindow : Window
         Title = $"{EditionConfig.ProductName} — Dashboard Térmico Universal";
         TxtBrandTitle.Text = EditionConfig.ProductName;
         PanelLiveChart.Visibility = EditionConfig.IsPro ? Visibility.Visible : Visibility.Collapsed;
-        PanelCommunityProBanner.Visibility = EditionConfig.IsPro ? Visibility.Collapsed : Visibility.Visible;
+        ApplyTrialBanner();
         BtnThermalAudit.Content = EditionConfig.IsPro
             ? LocalizationService.T("btn_audit_pro")
             : LocalizationService.T("btn_audit_locked");
@@ -1219,8 +1326,10 @@ public partial class MainWindow : Window
 
     private void ShowProFeatureNotice(string featureName)
     {
+        string trialNote = EditionConfig.IsPaidPro ? string.Empty : "Tu prueba Pro gratuita de 14 días ya terminó.\n\n";
         var res = System.Windows.MessageBox.Show(
             this,
+            trialNote +
             $"\"{featureName}\" está incluido en ObsidianFan Pro ($5 USD pago único, sin suscripciones).\n\n" +
             "¿Tienes una clave de licencia de Gumroad o deseas activarla ahora?",
             "Activar ObsidianFan Pro",
@@ -1381,6 +1490,14 @@ public partial class MainWindow : Window
 
     private void CleanupBeforeExit(bool restoreHardware)
     {
+        if (_cleanedUp) return;
+        _cleanedUp = true;
+
+        try { _exitWaitHandle?.Unregister(null); } catch { }
+        _exitWaitHandle = null;
+        try { _exitSignal?.Dispose(); } catch { }
+        _exitSignal = null;
+
         SystemEvents.PowerModeChanged -= SystemEvents_PowerModeChanged;
         SystemEvents.SessionEnding -= SystemEvents_SessionEnding;
 
